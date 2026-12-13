@@ -21,13 +21,14 @@ public sealed class BunnyOpenApiClientUtil : IBunnyOpenApiClientUtil
 
     public BunnyOpenApiClientUtil(IBunnyOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _client = new AsyncSingleton<BunnyOpenApiClient>(async token =>
+        _client = new AsyncSingleton<BunnyOpenApiClient>((httpClientUtil, configuration), static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var (clientProvider, config) = ((IBunnyOpenApiHttpClient, IConfiguration))state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var apiKey = configuration.GetStringStrict("Bunny:ApiKey");
-            string authHeaderName = configuration["Bunny:AuthHeaderName"] ?? "AccessKey";
-            string authHeaderValueTemplate = configuration["Bunny:AuthHeaderValueTemplate"] ?? "{token}";
+            var apiKey = config.GetStringStrict("Bunny:ApiKey");
+            string authHeaderName = config["Bunny:AuthHeaderName"] ?? "AccessKey";
+            string authHeaderValueTemplate = config["Bunny:AuthHeaderValueTemplate"] ?? "{token}";
             string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
