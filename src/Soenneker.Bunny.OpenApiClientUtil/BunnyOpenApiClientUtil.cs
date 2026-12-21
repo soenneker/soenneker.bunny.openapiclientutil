@@ -28,8 +28,8 @@ public sealed class BunnyOpenApiClientUtil : IBunnyOpenApiClientUtil
 
             var apiKey = config.GetStringStrict("Bunny:ApiKey");
             string authHeaderName = config["Bunny:AuthHeaderName"] ?? "AccessKey";
-            string authHeaderValueTemplate = config["Bunny:AuthHeaderValueTemplate"] ?? "{token}";
-            string authHeaderValue = authHeaderValueTemplate.Replace("{token}", apiKey, StringComparison.Ordinal);
+            string? template = config["Bunny:AuthHeaderValueTemplate"];
+            string authHeaderValue = template is null ? apiKey : template.Replace("{token}", apiKey, StringComparison.Ordinal);
 
             var requestAdapter = new HttpClientRequestAdapter(new GenericAuthenticationProvider(authHeaderName, authHeaderValue), httpClient: httpClient);
 
